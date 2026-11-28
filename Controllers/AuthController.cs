@@ -20,11 +20,6 @@ public class AuthController : ControllerBase
     [EnableRateLimiting("LoginPolicy")]
     public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken cancellationToken)
     {
-        if (!ModelState.IsValid)
-        {
-            return BadRequest(ModelState);
-        }
-
         var authResult = await _authService.AuthenticateAsync(request.Username, request.Password, cancellationToken);
         return Ok(authResult);
     }
