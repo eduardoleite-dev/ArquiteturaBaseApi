@@ -16,14 +16,14 @@ Este repositório contém uma arquitetura base para criação de APIs RESTful em
 ├── Models/            # Entidades de domínio persistidas no MongoDB
 ├── Repositories/      # Acesso aos dados no MongoDB (interfaces em Repositories/Interfaces)
 ├── Services/          # Regras de negócio da aplicação (interfaces em Services/Interfaces)
-└── Settings/          # Classes de configuração tipadas (Options pattern - MongoDbSettings, JwtSettings)
+└── Settings/          # Classes de configuração tipadas (Options pattern - MongoDbSettings, JwtSettings, CorsSettings)
 ```
 
 ---
 
 ## ⚙️ Configurações Necessárias (`appsettings.json`)
 
-Para executar a aplicação, certifique-se de preencher as seções `MongoDbSettings` e `JwtSettings` no arquivo `appsettings.json` (ou via variáveis de ambiente):
+Para executar a aplicação, certifique-se de preencher as seções `MongoDbSettings`, `JwtSettings` e `CorsSettings` no arquivo `appsettings.json` (ou via variáveis de ambiente):
 
 ```json
 {
@@ -34,6 +34,9 @@ Para executar a aplicação, certifique-se de preencher as seções `MongoDbSett
     }
   },
   "AllowedHosts": "*",
+  "CorsSettings": {
+    "AllowedOrigins": [ "*" ]
+  },
   "MongoDbSettings": {
     "ConnectionString": "mongodb://localhost:27017",
     "DatabaseName": "ArquiteturaBaseDb"

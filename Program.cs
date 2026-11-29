@@ -4,7 +4,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
-builder.Services.AddCorsConfig();
+builder.Services.AddCorsConfig(builder.Configuration);
 builder.Services.AddSwaggerConfig();
 builder.Services.AddMongoConfig(builder.Configuration);
 builder.Services.AddDependencyInjectionConfig();
