@@ -118,7 +118,30 @@ public class UserService : IUserService
 
         await _userRepository.DeleteAsync(id, cancellationToken);
 
-        _logger.LogInformation("Usuário removido com sucesso. Id: {UserId}", id);
+        _logger.LogInformation("Usuário removido com sucesso. Id: {UserId}", user.Id);
+    }
+
+    public async Task ChangePasswordAsync(string id, ChangePasswordRequest request, CancellationToken cancellationToken = default)
+    {
+        var user = await _userRepository.GetByIdAsync(id, cancellationToken);
+        if (user == null)
+        {
+            _logger.LogWarning("Tentativa de alterar senha de usuário inexistente. Id: {UserId}", id);
+            throw new NotFoundException("Usuário não encontrado.");
+        }
+
+        if (!BCrypt.Net.BCrypt.Verify(request.CurrentPassword, user.PasswordHash))
+        {
+            _logger.LogWarning("Tentativa de alteração de senha com senha atual incorreta. Id: {UserId}", id);
+            throw new BadRequestException("A senha atual está incorreta.");
+        }
+
+        user.PasswordHash = BCrypt.Net.BCrypt.HashPassword(request.NewPassword);
+        user.UpdatedAt = DateTime.UtcNow;
+
+        await _userRepository.UpdateAsync(user, cancellationToken);
+
+        _logger.LogInformation("Senha alterada com sucesso para o usuário. Id: {UserId}", user.Id);
     }
 
     private static UserResponse MapToUserResponse(User user)

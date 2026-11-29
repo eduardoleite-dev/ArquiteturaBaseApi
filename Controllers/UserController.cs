@@ -51,4 +51,11 @@ public class UserController : ControllerBase
         await _userService.DeleteAsync(id, cancellationToken);
         return NoContent();
     }
+
+    [HttpPut("{id}/change-password")]
+    public async Task<IActionResult> ChangePassword(string id, [FromBody] ChangePasswordRequest request, CancellationToken cancellationToken)
+    {
+        await _userService.ChangePasswordAsync(id, request, cancellationToken);
+        return NoContent();
+    }
 }
