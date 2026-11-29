@@ -51,8 +51,6 @@ Para executar a aplicação, certifique-se de preencher as seções `MongoDbSett
 | Método | Endpoint | Autenticação | Descrição |
 |--------|----------|--------------|-----------|
 | `GET` | `/health` | Pública | Health check da aplicação e do MongoDB |
-| `GET` | `/api/HelloWorld/publico` | Pública | Retorna mensagem de teste pública |
-| `GET` | `/api/HelloWorld/privado` | Bearer JWT | Retorna mensagem de teste e status do MongoDB |
 | `POST` | `/api/Auth/login` | Pública (Rate Limit) | Autentica usuário e retorna o token JWT |
 | `POST` | `/api/User` | Bearer JWT | Cadastra um novo usuário |
 | `GET` | `/api/User` | Bearer JWT | Listagem paginada de usuários (`pageNumber`, `pageSize`) |
