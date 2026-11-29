@@ -56,7 +56,8 @@ public class AuthService : IAuthService
         var tokenHandler = new JwtSecurityTokenHandler();
         var key = Encoding.ASCII.GetBytes(secretKey);
         
-        var expiresAt = DateTime.UtcNow.AddHours(2);
+        var expirationInHours = _jwtSettings.ExpirationInHours > 0 ? _jwtSettings.ExpirationInHours : 2;
+        var expiresAt = DateTime.UtcNow.AddHours(expirationInHours);
 
         var tokenDescriptor = new SecurityTokenDescriptor
         {
