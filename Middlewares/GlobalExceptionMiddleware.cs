@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using MongoDB.Driver;
 using ArquiteturaBaseApi.Common.Exceptions;
 
 namespace ArquiteturaBaseApi.Middlewares;
@@ -32,6 +33,8 @@ public class GlobalExceptionMiddleware
         var (statusCode, title, detail) = exception switch
         {
             AppException appEx => (appEx.StatusCode, "Erro na requisição", appEx.Message),
+            FormatException => (StatusCodes.Status400BadRequest, "Erro na requisição", "O formato do identificador informado é inválido."),
+            MongoDuplicateKeyException => (StatusCodes.Status409Conflict, "Conflito de dados", "Já existe um registro cadastrado com estas informações."),
             _ => (StatusCodes.Status500InternalServerError, "Erro interno do servidor", "Ocorreu um erro inesperado. Tente novamente mais tarde.")
         };
 
