@@ -1,6 +1,8 @@
 using ArquiteturaBaseApi.Models;
 using ArquiteturaBaseApi.Settings;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using MongoDB.Driver;
 
@@ -43,22 +45,24 @@ public static class MongoConfig
                 throw new InvalidOperationException("O nome do banco de dados MongoDB não foi configurado em MongoDbSettings:DatabaseName.");
             }
 
-            var database = mongoClient.GetDatabase(databaseName);
-            CreateIndexes(database);
-
-            return database;
+            return mongoClient.GetDatabase(databaseName);
         });
 
         return services;
     }
 
-    private static void CreateIndexes(IMongoDatabase database)
+    public static async Task<IHost> UseMongoInitializerAsync(this IHost app, CancellationToken cancellationToken = default)
     {
+        using var scope = app.Services.CreateScope();
+        var database = scope.ServiceProvider.GetRequiredService<IMongoDatabase>();
+
         var usersCollection = database.GetCollection<User>("Users");
         var indexKeys = Builders<User>.IndexKeys.Ascending(u => u.Email);
         var indexOptions = new CreateIndexOptions { Unique = true };
         var indexModel = new CreateIndexModel<User>(indexKeys, indexOptions);
 
-        usersCollection.Indexes.CreateOne(indexModel);
+        await usersCollection.Indexes.CreateOneAsync(indexModel, cancellationToken: cancellationToken);
+
+        return app;
     }
 }

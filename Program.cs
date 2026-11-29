@@ -14,6 +14,8 @@ builder.Services.AddRateLimiterConfig();
 
 var app = builder.Build();
 
+await app.UseMongoInitializerAsync();
+
 app.UseMiddlewareConfig();
 
 app.UseSwagger();
@@ -30,4 +32,4 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHealthCheckConfig();
-app.Run();
+await app.RunAsync();
