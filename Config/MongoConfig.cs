@@ -1,3 +1,4 @@
+using ArquiteturaBaseApi.Models;
 using ArquiteturaBaseApi.Settings;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Options;
@@ -42,9 +43,22 @@ public static class MongoConfig
                 throw new InvalidOperationException("O nome do banco de dados MongoDB não foi configurado em MongoDbSettings:DatabaseName.");
             }
 
-            return mongoClient.GetDatabase(databaseName);
+            var database = mongoClient.GetDatabase(databaseName);
+            CreateIndexes(database);
+
+            return database;
         });
 
         return services;
+    }
+
+    private static void CreateIndexes(IMongoDatabase database)
+    {
+        var usersCollection = database.GetCollection<User>("Users");
+        var indexKeys = Builders<User>.IndexKeys.Ascending(u => u.Email);
+        var indexOptions = new CreateIndexOptions { Unique = true };
+        var indexModel = new CreateIndexModel<User>(indexKeys, indexOptions);
+
+        usersCollection.Indexes.CreateOne(indexModel);
     }
 }
