@@ -30,18 +30,18 @@ public class GlobalExceptionMiddleware
 
     private static async Task HandleExceptionAsync(HttpContext context, Exception exception)
     {
-        var (statusCode, title, detail) = exception switch
+        var (statusCode, detail) = exception switch
         {
-            AppException appEx => (appEx.StatusCode, "Erro na requisição", appEx.Message),
-            FormatException => (StatusCodes.Status400BadRequest, "Erro na requisição", "O formato do identificador informado é inválido."),
-            MongoDuplicateKeyException => (StatusCodes.Status409Conflict, "Conflito de dados", "Já existe um registro cadastrado com estas informações."),
-            _ => (StatusCodes.Status500InternalServerError, "Erro interno do servidor", "Ocorreu um erro inesperado. Tente novamente mais tarde.")
+            AppException appEx => (appEx.StatusCode, appEx.Message),
+            FormatException => (StatusCodes.Status400BadRequest, "O formato do identificador informado é inválido."),
+            MongoDuplicateKeyException => (StatusCodes.Status409Conflict, "Já existe um registro cadastrado com estas informações."),
+            _ => (StatusCodes.Status500InternalServerError, "Ocorreu um erro inesperado. Tente novamente mais tarde.")
         };
 
         var problemDetails = new ProblemDetails
         {
             Status = statusCode,
-            Title = title,
+            Title = GetTitleForStatusCode(statusCode),
             Detail = detail,
             Instance = context.Request.Path
         };
@@ -51,4 +51,17 @@ public class GlobalExceptionMiddleware
 
         await context.Response.WriteAsJsonAsync(problemDetails);
     }
+
+    private static string GetTitleForStatusCode(int statusCode) => statusCode switch
+    {
+        StatusCodes.Status400BadRequest => "Requisição Inválida",
+        StatusCodes.Status401Unauthorized => "Não Autorizado",
+        StatusCodes.Status403Forbidden => "Acesso Proibido",
+        StatusCodes.Status404NotFound => "Recurso Não Encontrado",
+        StatusCodes.Status409Conflict => "Conflito de Dados",
+        StatusCodes.Status422UnprocessableEntity => "Entidade Não Processável",
+        StatusCodes.Status429TooManyRequests => "Muitas Requisições",
+        StatusCodes.Status500InternalServerError => "Erro Interno do Servidor",
+        _ => "Erro na Requisição"
+    };
 }
