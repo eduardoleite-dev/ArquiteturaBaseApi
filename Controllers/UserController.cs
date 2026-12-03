@@ -21,7 +21,7 @@ public class UserController : ControllerBase
     public async Task<IActionResult> Create([FromBody] CreateUserRequest request, CancellationToken cancellationToken)
     {
         var user = await _userService.CreateAsync(request, cancellationToken);
-        return Created(string.Empty, user);
+        return CreatedAtAction(nameof(GetById), new { id = user.Id }, user);
     }
 
     [HttpGet("{id}")]
